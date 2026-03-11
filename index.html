@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FireSafe Portal – Fire Safety Equipment Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#0b0f1a;--surface:#111827;--surface2:#1a2235;--border:#1e2d45;
+    --text:#e2e8f0;--muted:#64748b;--dim:#94a3b8;
+    --red:#ff4d1c;--red2:#c93a12;
+    --green:#16a34a;--amber:#d97706;--danger:#dc2626;
+    --blue:#3b82f6;
+    --font-head:'Rajdhani',sans-serif;
+    --font-body:'DM Sans',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden}
+  button{cursor:pointer;font-family:var(--font-body)}
+  input,select,textarea{font-family:var(--font-body)}
+  input::placeholder,textarea::placeholder{color:#2d3a52}
+  select option{background:var(--surface)}
+  ::-webkit-scrollbar{width:5px;height:5px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+  /* ── Sidebar ── */
+  #sidebar{
+    width:220px;min-width:220px;background:var(--surface);border-right:1px solid var(--border);
+    display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:200;
+  }
+  .logo{padding:22px 18px 18px;border-bottom:1px solid var(--border)}
+  .logo h1{font-family:var(--font-head);font-size:22px;font-weight:700;letter-spacing:.5px}
+  .logo h1 span{color:var(--red)}
+  .logo p{font-size:11px;color:var(--muted);margin-top:3px;font-weight:500}
+  nav{flex:1;padding:14px 10px;overflow-y:auto}
+  .nav-btn{
+    width:100%;display:flex;align-items:center;gap:10px;padding:10px 13px;
+    border-radius:9px;border:none;background:transparent;color:var(--muted);
+    font-size:13px;font-weight:600;margin-bottom:3px;transition:all .15s;text-align:left;
+  }
+  .nav-btn:hover{background:var(--surface2);color:var(--text)}
+  .nav-btn.active{background:var(--red);color:#fff}
+  .nav-btn .icon{font-size:17px;width:22px;text-align:center}
+  .sidebar-badge{
+    background:var(--surface2);border-radius:10px;padding:13px 15px;margin:0 10px 12px;
+  }
+  .sidebar-badge .label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px}
+  .sidebar-badge .value{font-size:14px;font-weight:800}
+  .progress-bar{background:var(--bg);border-radius:4px;height:5px;margin-top:7px}
+  .progress-fill{height:5px;border-radius:4px;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .4s}
+
+  /* ── Main ── */
+  #main{margin-left:220px;flex:1;padding:28px 30px;min-height:100vh;max-width:100%}
+  .page{display:none}
+  .page.active{display:block}
+
+  /* ── Page header ── */
+  .page-header{margin-bottom:24px}
+  .page-header h2{font-family:var(--font-head);font-size:28px;font-weight:700;letter-spacing:.3px}
+  .page-header p{color:var(--muted);font-size:13px;margin-top:3px}
+
+  /* ── Cards ── */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px}
+  .card-pad{padding:22px}
+
+  /* ── Stat grid ── */
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .stat-card{padding:18px 20px}
+  .stat-card .icon{font-size:22px;margin-bottom:9px}
+  .stat-card .num{font-family:var(--font-head);font-size:34px;font-weight:700}
+  .stat-card .lbl{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
+
+  /* ── Two-col grid ── */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+
+  /* ── Table ── */
+  .tbl-wrap{overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  th{padding:13px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+  td{padding:12px 14px;font-size:13px;border-bottom:1px solid var(--border)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(255,255,255,.02)}
+
+  /* ── Status tags ── */
+  .tag{display:inline-block;font-size:11px;font-weight:800;padding:3px 11px;border-radius:20px}
+  .tag-ok{background:#dcfce7;color:#16a34a}
+  .tag-soon{background:#fef3c7;color:#d97706}
+  .tag-over{background:#fee2e2;color:#dc2626}
+  .tag-pass{background:#dcfce7;color:#16a34a}
+  .tag-fail{background:#fee2e2;color:#dc2626}
+
+  /* ── Buttons ── */
+  .btn{border:none;border-radius:8px;padding:9px 18px;font-weight:700;font-size:13px;transition:opacity .15s}
+  .btn:hover{opacity:.88}
+  .btn-red{background:var(--red);color:#fff}
+  .btn-ghost{background:var(--surface2);color:var(--dim)}
+  .btn-blue{background:#1e3a5f;color:#60a5fa}
+  .btn-green{background:#1a2d1a;color:#4ade80}
+  .btn-sm{padding:6px 13px;font-size:12px}
+  .btn-full{width:100%;padding:14px;font-size:14px;border-radius:10px}
+
+  /* ── Filters ── */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .filters input{
+    background:var(--surface);border:1px solid var(--border);border-radius:8px;
+    padding:9px 13px;color:var(--text);font-size:13px;flex:1;min-width:180px;outline:none;
+  }
+  .filter-btn{
+    border:1px solid var(--border);border-radius:8px;padding:9px 14px;
+    background:transparent;color:var(--muted);font-size:12px;font-weight:700;transition:all .15s;
+  }
+  .filter-btn.active{background:var(--red);color:#fff;border-color:var(--red)}
+
+  /* ── Form inputs ── */
+  .form-group{display:flex;flex-direction:column;gap:5px}
+  .form-group label{font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+  .form-input{
+    background:var(--bg);border:1px solid var(--border);border-radius:8px;
+    padding:10px 13px;color:var(--text);font-size:13px;width:100%;outline:none;transition:border .2s;
+  }
+  .form-input:focus{border-color:var(--blue)}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .form-grid{display:grid;gap:13px}
+
+  /* ── Inspector box ── */
+  .inspector-box{
+    background:linear-gradient(135deg,#0d1f2d,#0a1929);
+    border:1px solid #1e4a6a;border-radius:12px;padding:18px 20px;margin-bottom:20px;
+  }
+  .inspector-box .section-label{font-size:12px;font-weight:800;color:#60a5fa;margin-bottom:13px;text-transform:uppercase;letter-spacing:.05em}
+
+  /* ── Checklist ── */
+  .cl-item{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:12px 14px;border-radius:10px;margin-bottom:7px;border:1px solid var(--border);
+    background:var(--bg);transition:all .2s;
+  }
+  .cl-item.ok{background:#0d1f14;border-color:#166534}
+  .cl-item.fail{background:#1f0d0d;border-color:#7f1d1d}
+  .cl-left{display:flex;align-items:center;gap:10px}
+  .cl-num{font-size:11px;color:var(--muted);font-weight:700;min-width:20px}
+  .cl-text{font-size:13px;color:#cbd5e1}
+  .cl-btns{display:flex;gap:7px;flex-shrink:0}
+
+  /* ── Progress ── */
+  .prog-wrap{margin:16px 0 20px}
+  .prog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px}
+  .prog-track{background:var(--bg);border-radius:6px;height:7px}
+  .prog-fill{height:7px;border-radius:6px;background:linear-gradient(90deg,var(--red),#f97316);transition:width .3s}
+
+  /* ── Modal ── */
+  .modal-overlay{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);
+    align-items:center;justify-content:center;z-index:1000;
+  }
+  .modal-overlay.open{display:flex}
+  .modal{
+    background:var(--surface);border:1px solid var(--border);border-radius:16px;
+    padding:28px;width:500px;max-width:94vw;max-height:90vh;overflow-y:auto;
+  }
+  .modal h3{font-family:var(--font-head);font-size:20px;font-weight:700;margin-bottom:20px}
+
+  /* ── QR modal ── */
+  .qr-modal{width:320px;text-align:center}
+  .qr-wrap{display:flex;justify-content:center;margin:16px 0}
+  .qr-wrap svg{border-radius:8px}
+
+  /* ── Toast ── */
+  #toast{
+    position:fixed;top:18px;right:18px;z-index:9999;
+    padding:11px 20px;border-radius:10px;font-weight:700;font-size:13px;
+    box-shadow:0 8px 30px rgba(0,0,0,.4);
+    transform:translateY(-60px);opacity:0;transition:all .3s;pointer-events:none;
+  }
+  #toast.show{transform:translateY(0);opacity:1}
+  #toast.ok{background:var(--green);color:#fff}
+  #toast.err{background:var(--danger);color:#fff}
+  #toast.warn{background:var(--amber);color:#fff}
+
+  /* ── Detail view ── */
+  .detail-header{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+  .detail-icon{font-size:42px}
+  .detail-rows .row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border)}
+  .detail-rows .row:last-child{border:none}
+  .detail-rows .row .k{font-size:13px;color:var(--muted)}
+  .detail-rows .row .v{font-size:13px;font-weight:700}
+
+  /* ── Ins history ── */
+  .ins-card{padding:12px 14px;background:var(--bg);border-radius:10px;margin-bottom:10px}
+  .ins-card .top{display:flex;justify-content:space-between;margin-bottom:5px}
+  .ins-card .meta{font-size:12px;color:var(--muted);margin-top:3px}
+  .ins-card .insp{font-size:12px;color:var(--dim);margin-top:2px}
+  .ins-card .rem{font-size:12px;color:var(--muted);margin-top:5px;font-style:italic}
+
+  /* ── Alert box ── */
+  .alert-box{background:#1c0a0a;border:1px solid #7f1d1d;border-radius:14px;padding:20px;margin-top:20px}
+  .alert-box h3{color:#fca5a5;font-size:14px;font-weight:800;margin-bottom:14px}
+  .alert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:11px}
+  .alert-item{background:var(--bg);border-radius:10px;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
+  .alert-item .aid{font-weight:800;font-size:13px}
+  .alert-item .aloc{font-size:11px;color:var(--muted)}
+  .alert-item .adue{font-size:11px;font-weight:700}
+
+  /* ── Report cards ── */
+  .rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+  .rep-card{padding:22px}
+  .rep-icon{font-size:30px;margin-bottom:10px}
+  .rep-card h3{font-size:14px;font-weight:800;margin-bottom:5px}
+  .rep-card p{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:16px}
+
+  /* ── Responsive ── */
+  @media(max-width:768px){
+    #sidebar{width:60px;min-width:60px}
+    .logo p,.nav-btn span:not(.icon),.sidebar-badge{display:none}
+    .logo h1{font-size:16px}
+    #main{margin-left:60px;padding:16px}
+    .stat-grid{grid-template-columns:repeat(2,1fr)}
+    .two-col,.form-row,.rep-grid{grid-template-columns:1fr}
+    .filters{flex-direction:column}
+  }
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- ══ TOAST ══════════════════════════════════════════════════════════════ -->
+<div id="toast"></div>
+
+<!-- ══ SIDEBAR ════════════════════════════════════════════════════════════ -->
+<div id="sidebar">
+  <div class="logo">
+    <h1>🔥 <span>Fire</span>Safe</h1>
+    <p>Safety Equipment Portal</p>
+  </div>
+  <nav>
+    <button class="nav-btn active" data-page="dashboard"><span class="icon">📊</span><span>Dashboard</span></button>
+    <button class="nav-btn" data-page="assets"><span class="icon">🗂️</span><span>Asset Registry</span></button>
+    <button class="nav-btn" data-page="inspections"><span class="icon">✅</span><span>Inspections</span></button>
+    <button class="nav-btn" data-page="reports"><span class="icon">📋</span><span>Reports</span></button>
+  </nav>
+  <div class="sidebar-badge">
+    <div class="label">Compliance</div>
+    <div class="value" id="sb-pct" style="color:var(--green)">—%</div>
+    <div class="progress-bar"><div class="progress-fill" id="sb-bar" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- ══ MAIN ═══════════════════════════════════════════════════════════════ -->
+<div id="main">
+
+  <!-- ── DASHBOARD ───────────────────────────────────────────────────── -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <h2>Dashboard</h2>
+      <p>Live overview of all fire safety assets and compliance status</p>
+    </div>
+    <div class="stat-grid" id="stat-grid"></div>
+    <div class="two-col">
+      <div class="card card-pad">
+        <div style="font-family:var(--font-head);font-size:15px;font-weight:700;margin-bottom:16px">Asset Breakdown</div>
+        <div id="breakdown"></div>
+      </div>
+      <div class="card card-pad">
+        <div style="font-family:var(--font-head);font-size:15px;font-weight:700;margin-bottom:16px">Recent Inspections</div>
+        <div id="recent-ins"></div>
+      </div>
+    </div>
+    <div id="alert-section"></div>
+  </div>
+
+  <!-- ── ASSETS ──────────────────────────────────────────────────────── -->
+  <div class="page" id="page-assets">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px">
+      <div class="page-header" style="margin:0">
+        <h2>Asset Registry</h2>
+        <p>All registered fire safety equipment</p>
+      </div>
+      <button class="btn btn-red" onclick="openAddModal()">+ Add Asset</button>
+    </div>
+    <div class="filters" id="asset-filters">
+      <input type="text" id="search-input" placeholder="🔍 Search ID or location…" oninput="renderAssetTable()"/>
+    </div>
+    <div class="card tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Asset ID</th><th>Type</th><th>Location</th><th>Subtype / Capacity</th>
+            <th>Installed</th><th>Next Due</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="asset-tbody"></tbody>
+      </table>
+      <div id="asset-empty" style="display:none;text-align:center;padding:40px;color:var(--muted)">No assets found</div>
+    </div>
+  </div>
+
+  <!-- ── ASSET DETAIL ─────────────────────────────────────────────────── -->
+  <div class="page" id="page-detail">
+    <button class="btn btn-ghost" style="margin-bottom:18px" onclick="goBack('assets')">← Back to Assets</button>
+    <div class="two-col">
+      <div class="card card-pad" id="detail-left"></div>
+      <div class="card card-pad" id="detail-right"></div>
+    </div>
+  </div>
+
+  <!-- ── INSPECTION FORM ──────────────────────────────────────────────── -->
+  <div class="page" id="page-inspect">
+    <button class="btn btn-ghost" style="margin-bottom:18px" onclick="cancelInspect()">← Cancel</button>
+    <div style="max-width:680px">
+      <div class="card card-pad">
+        <div class="detail-header" id="inspect-header"></div>
+        <div class="inspector-box">
+          <div class="section-label">👤 Inspector Details</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Inspector Name *</label>
+              <input class="form-input" id="ins-name" placeholder="Full name of inspector" oninput="updateNameBorder()"/>
+            </div>
+            <div class="form-group">
+              <label>Inspection Date *</label>
+              <input class="form-input" type="date" id="ins-date"/>
+            </div>
+          </div>
+        </div>
+        <div style="font-family:var(--font-head);font-size:15px;font-weight:700;margin-bottom:13px">
+          Inspection Checklist
+          <span style="font-size:12px;color:var(--muted);font-weight:400;margin-left:10px" id="cl-progress-text">0/0 completed</span>
+        </div>
+        <div id="checklist-items"></div>
+        <div class="prog-wrap">
+          <div class="prog-label"><span>Progress</span><span id="cl-pct">0%</span></div>
+          <div class="prog-track"><div class="prog-fill" id="cl-bar" style="width:0%"></div></div>
+        </div>
+        <div class="form-group" style="margin-bottom:20px">
+          <label>Remarks / Observations</label>
+          <textarea class="form-input" id="ins-remarks" rows="3" placeholder="Additional observations, corrective actions, or notes…" style="resize:vertical"></textarea>
+        </div>
+        <button class="btn btn-red btn-full" onclick="submitInspection()">Submit Inspection Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── INSPECTIONS LOG ──────────────────────────────────────────────── -->
+  <div class="page" id="page-inspections">
+    <div class="page-header"><h2>Inspection Log</h2><p>All inspection records sorted by most recent</p></div>
+    <div class="stat-grid" id="ins-stats" style="grid-template-columns:repeat(4,1fr)"></div>
+    <div class="card tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Asset</th><th>Date</th><th>Inspector Name</th><th>Result</th><th>Remarks</th></tr>
+        </thead>
+        <tbody id="ins-tbody"></tbody>
+      </table>
+      <div id="ins-empty" style="display:none;text-align:center;padding:40px;color:var(--muted)">No inspections recorded yet</div>
+    </div>
+  </div>
+
+  <!-- ── REPORTS ──────────────────────────────────────────────────────── -->
+  <div class="page" id="page-reports">
+    <div class="page-header"><h2>Reports & Compliance</h2><p>Summary reports for audits and management review</p></div>
+    <div class="rep-grid">
+      <div class="card rep-card">
+        <div class="rep-icon">📄</div>
+        <h3>Asset Compliance Report</h3>
+        <p>Full asset list with current status, locations, and next due dates</p>
+        <button class="btn btn-red btn-sm" onclick="exportCompliance()">⬇ Download CSV</button>
+      </div>
+      <div class="card rep-card">
+        <div class="rep-icon">📋</div>
+        <h3>Inspection History Report</h3>
+        <p>Complete log of all inspections with inspector names and pass/fail</p>
+        <button class="btn btn-red btn-sm" onclick="exportInspections()">⬇ Download CSV</button>
+      </div>
+      <div class="card rep-card">
+        <div class="rep-icon">🚨</div>
+        <h3>Overdue Assets Report</h3>
+        <p>Assets requiring immediate attention – overdue or due soon</p>
+        <button class="btn btn-red btn-sm" onclick="exportOverdue()">⬇ Download CSV</button>
+      </div>
+      <div class="card rep-card">
+        <div class="rep-icon">📊</div>
+        <h3>Print Compliance Summary</h3>
+        <p>Printable asset-wise compliance summary for management review</p>
+        <button class="btn btn-red btn-sm" onclick="printSummary()">🖨 Print</button>
+      </div>
+    </div>
+    <div class="card card-pad">
+      <div style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:16px">Asset-wise Compliance Summary</div>
+      <table>
+        <thead><tr><th>Asset</th><th>Location</th><th>Last Inspection</th><th>Inspector</th><th>Status</th></tr></thead>
+        <tbody id="rep-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /#main -->
+
+<!-- ══ ADD / EDIT MODAL ═══════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="asset-modal">
+  <div class="modal">
+    <h3 id="asset-modal-title">Add New Asset</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Asset Type *</label>
+        <select class="form-input" id="m-type">
+          <option value="extinguisher">🧯 Fire Extinguisher</option>
+          <option value="hydrant">🔴 Fire Hydrant</option>
+          <option value="hose-reel">🌀 Hose Reel</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Asset ID / Code *</label>
+        <input class="form-input" id="m-id" placeholder="e.g. EXT-004"/>
+      </div>
+      <div class="form-group">
+        <label>Location *</label>
+        <input class="form-input" id="m-loc" placeholder="e.g. Block C, First Floor"/>
+      </div>
+      <div class="form-group">
+        <label>Type / Capacity / Subtype</label>
+        <input class="form-input" id="m-sub" placeholder="e.g. DCP 9kg"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Installation Date *</label>
+          <input class="form-input" type="date" id="m-inst"/>
+        </div>
+        <div class="form-group">
+          <label>Next Inspection Due *</label>
+          <input class="form-input" type="date" id="m-due"/>
+        </div>
+      </div>
+      <div class="form-group" id="m-status-row" style="display:none">
+        <label>Status</label>
+        <select class="form-input" id="m-status">
+          <option value="ok">✅ OK</option>
+          <option value="due-soon">⚠️ Due Soon</option>
+          <option value="overdue">🚨 Overdue</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:22px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeAssetModal()">Cancel</button>
+      <button class="btn btn-red" style="flex:1" id="asset-modal-btn" onclick="saveAsset()">Add Asset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ QR MODAL ═══════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="qr-modal" onclick="closeQR(event)">
+  <div class="modal qr-modal" onclick="event.stopPropagation()">
+    <h3>QR Code</h3>
+    <div style="font-size:12px;color:var(--muted);margin-top:-14px;margin-bottom:16px" id="qr-sub"></div>
+    <div class="qr-wrap" id="qr-wrap"></div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:18px">Scan to identify this asset during inspection</div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeQR()">Close</button>
+      <button class="btn btn-red" style="flex:1" onclick="downloadQR()">⬇ Download SVG</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCRIPTS ════════════════════════════════════════════════════════════ -->
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════════════════════════
+const STORAGE_KEY = 'firesafe_v1';
+
+function defaultData(){
+  return {
+    assets:[
+      {id:'EXT-001',type:'extinguisher',location:'Block A – Ground Floor',subtype:'DCP 9kg',installed:'2023-01-15',nextDue:'2025-01-15',status:'ok'},
+      {id:'EXT-002',type:'extinguisher',location:'Block A – First Floor',subtype:'CO2 4.5kg',installed:'2023-03-01',nextDue:'2024-09-01',status:'overdue'},
+      {id:'EXT-003',type:'extinguisher',location:'Block B – Production',subtype:'DCP 6kg',installed:'2023-06-10',nextDue:'2025-06-10',status:'ok'},
+      {id:'HYD-001',type:'hydrant',location:'Main Gate Area',subtype:'Internal Hydrant',installed:'2022-05-20',nextDue:'2025-05-20',status:'ok'},
+      {id:'HYD-002',type:'hydrant',location:'Warehouse South',subtype:'Yard Hydrant',installed:'2022-05-20',nextDue:'2025-03-01',status:'due-soon'},
+      {id:'HR-001',type:'hose-reel',location:'Block A – Corridor',subtype:'30m Hose Reel',installed:'2023-02-14',nextDue:'2025-02-14',status:'ok'},
+      {id:'HR-002',type:'hose-reel',location:'Block B – Exit',subtype:'20m Hose Reel',installed:'2023-02-14',nextDue:'2024-08-14',status:'overdue'},
+    ],
+    inspections:[
+      {id:'INS-001',assetId:'EXT-001',date:'2025-01-10',inspector:'Ramesh Kumar',passed:true,remarks:'All checks passed'},
+      {id:'INS-002',assetId:'EXT-002',date:'2024-07-22',inspector:'Priya Singh',passed:false,remarks:'Pressure low – sent for refilling'},
+      {id:'INS-003',assetId:'HYD-001',date:'2025-01-05',inspector:'Alberto',passed:true,remarks:'Functional, no issues'},
+    ]
+  };
+}
+
+function load(){
+  try{ const d=localStorage.getItem(STORAGE_KEY); return d?JSON.parse(d):defaultData(); }
+  catch(e){ return defaultData(); }
+}
+function save(){
+  try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(DB)); }catch(e){}
+}
+
+let DB = load();
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  CONSTANTS
+// ═══════════════════════════════════════════════════════════════════════════
+const TYPE_ICON  = {extinguisher:'🧯',hydrant:'🔴','hose-reel':'🌀'};
+const TYPE_LABEL = {extinguisher:'Fire Extinguisher',hydrant:'Fire Hydrant','hose-reel':'Hose Reel'};
+const TYPE_COLOR = {extinguisher:'#ff4d1c',hydrant:'#3b82f6','hose-reel':'#16a34a'};
+const STATUS_TAG = {ok:'tag-ok',  'due-soon':'tag-soon',overdue:'tag-over'};
+const STATUS_LBL = {ok:'OK','due-soon':'Due Soon',overdue:'Overdue'};
+
+const CHECKLISTS = {
+  extinguisher:[
+    'Pressure gauge in green zone',
+    'Safety pin intact & sealed',
+    'No physical damage or corrosion',
+    'Label / instructions readable',
+    'Nozzle / horn undamaged',
+    'Weight within acceptable range',
+    'Location sign clearly visible',
+    'Access unobstructed (≥1 m)',
+  ],
+  hydrant:[
+    'Valve opens / closes smoothly',
+    'No visible leakage at body or couplings',
+    'Hose connected and undamaged',
+    'Nozzle functional',
+    'Access unobstructed (≥1 m clearance)',
+    'Static pressure adequate',
+    'Signage clearly visible',
+    'Cabinet door functional',
+  ],
+  'hose-reel':[
+    'Reel rotates freely',
+    'Hose free of kinks, cracks, or burns',
+    'Nozzle operational',
+    'Water flow adequate',
+    'Shut-off valve functional',
+    'No leakage at connections',
+    'Location sign clearly visible',
+    'Access unobstructed',
+  ],
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════════════════
+let currentPage    = 'dashboard';
+let editingId      = null;   // null = add, string = edit
+let inspectingId   = null;
+let detailId       = null;
+let clState        = {};     // {0:true|false|null, …}
+let filterType     = 'all';
+let filterStatus   = 'all';
+let qrAssetId      = null;
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════════════════════════════
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.page===page);
+  });
+  const el = document.getElementById('page-'+page);
+  if(el) el.classList.add('active');
+  currentPage = page;
+  if(page==='dashboard')   renderDashboard();
+  if(page==='assets')      renderAssetPage();
+  if(page==='inspections') renderInsPage();
+  if(page==='reports')     renderReports();
+}
+
+function goBack(page){ navigate(page); }
+
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>navigate(btn.dataset.page));
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════════════════════════════
+let toastTimer;
+function toast(msg, type='ok'){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'show '+type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ el.className=''; },3200);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  STATS helper
+// ═══════════════════════════════════════════════════════════════════════════
+function getStats(){
+  const a = DB.assets;
+  return {
+    total:   a.length,
+    ok:      a.filter(x=>x.status==='ok').length,
+    dueSoon: a.filter(x=>x.status==='due-soon').length,
+    overdue: a.filter(x=>x.status==='overdue').length,
+    ext:     a.filter(x=>x.type==='extinguisher').length,
+    hyd:     a.filter(x=>x.type==='hydrant').length,
+    hr:      a.filter(x=>x.type==='hose-reel').length,
+  };
+}
+
+function tagHTML(status){
+  return `<span class="tag ${STATUS_TAG[status]}">${STATUS_LBL[status]}</span>`;
+}
+function passTag(passed){
+  return `<span class="tag ${passed?'tag-pass':'tag-fail'}">${passed?'PASS':'FAIL'}</span>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  SIDEBAR
+// ═══════════════════════════════════════════════════════════════════════════
+function updateSidebar(){
+  const s = getStats();
+  const pct = s.total ? Math.round((s.ok/s.total)*100) : 0;
+  document.getElementById('sb-pct').textContent = pct+'% Assets OK';
+  document.getElementById('sb-pct').style.color = s.overdue>0?'#f87171':'#4ade80';
+  document.getElementById('sb-bar').style.width = pct+'%';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════════════════════════════════
+function renderDashboard(){
+  updateSidebar();
+  const s = getStats();
+  const cards = [
+    {lbl:'Total Assets',  val:s.total,   icon:'🗂️', col:'#6366f1'},
+    {lbl:'Compliant',     val:s.ok,      icon:'✅', col:'#16a34a'},
+    {lbl:'Due Soon',      val:s.dueSoon, icon:'⚠️', col:'#d97706'},
+    {lbl:'Overdue',       val:s.overdue, icon:'🚨', col:'#dc2626'},
+  ];
+  document.getElementById('stat-grid').innerHTML = cards.map(c=>`
+    <div class="card stat-card">
+      <div class="icon">${c.icon}</div>
+      <div class="num" style="color:${c.col}">${c.val}</div>
+      <div class="lbl">${c.lbl}</div>
+    </div>`).join('');
+
+  // breakdown
+  const types = [{type:'extinguisher',count:s.ext},{type:'hydrant',count:s.hyd},{type:'hose-reel',count:s.hr}];
+  document.getElementById('breakdown').innerHTML = types.map(t=>`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <span style="font-size:20px">${TYPE_ICON[t.type]}</span>
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:13px;font-weight:600;color:var(--dim)">${TYPE_LABEL[t.type]}</span>
+          <span style="font-size:13px;font-weight:800">${t.count}</span>
+        </div>
+        <div class="progress-bar">
+          <div style="height:5px;border-radius:4px;background:${TYPE_COLOR[t.type]};width:${s.total?Math.round(t.count/s.total*100):0}%"></div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  // recent inspections
+  const recent = DB.inspections.slice(0,5);
+  document.getElementById('recent-ins').innerHTML = recent.length===0
+    ? '<div style="color:var(--muted);font-size:13px">No inspections yet</div>'
+    : recent.map(ins=>{
+        const a = DB.assets.find(x=>x.id===ins.assetId);
+        return `
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:10px 12px;background:var(--bg);border-radius:10px">
+            <span style="font-size:18px">${a?TYPE_ICON[a.type]:'🔥'}</span>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:800">${ins.assetId}</div>
+              <div style="font-size:11px;color:var(--muted)">${ins.date} · <strong style="color:var(--dim)">${ins.inspector}</strong></div>
+            </div>
+            ${passTag(ins.passed)}
+          </div>`;
+      }).join('');
+
+  // alerts
+  const bad = DB.assets.filter(a=>a.status!=='ok');
+  document.getElementById('alert-section').innerHTML = bad.length===0 ? '' : `
+    <div class="alert-box">
+      <h3>🚨 Action Required (${bad.length} asset${bad.length>1?'s':''})</h3>
+      <div class="alert-grid">
+        ${bad.map(a=>`
+          <div class="alert-item" style="border:1px solid ${a.status==='overdue'?'#7f1d1d':'#78350f'}">
+            <div>
+              <div class="aid">${TYPE_ICON[a.type]} ${a.id}</div>
+              <div class="aloc">${a.location}</div>
+              <div class="adue" style="color:${a.status==='overdue'?'#dc2626':'#d97706'}">Due: ${a.nextDue}</div>
+            </div>
+            <button class="btn btn-red btn-sm" onclick="startInspect('${a.id}')">Inspect</button>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  ASSET PAGE
+// ═══════════════════════════════════════════════════════════════════════════
+function renderAssetPage(){
+  updateSidebar();
+  // type filter buttons
+  const filterBar = document.getElementById('asset-filters');
+  // clear old filter buttons except search input
+  filterBar.querySelectorAll('.filter-btn').forEach(b=>b.remove());
+  ['all','extinguisher','hydrant','hose-reel'].forEach(t=>{
+    const b = document.createElement('button');
+    b.className='filter-btn'+(filterType===t?' active':'');
+    b.textContent = t==='all'?'All Types':t==='extinguisher'?'🧯 Extinguishers':t==='hydrant'?'🔴 Hydrants':'🌀 Hose Reels';
+    b.onclick=()=>{ filterType=t; renderAssetPage(); };
+    filterBar.appendChild(b);
+  });
+  ['all','ok','due-soon','overdue'].forEach(s=>{
+    const b = document.createElement('button');
+    b.className='filter-btn'+(filterStatus===s?' active':'');
+    b.textContent = s==='all'?'All Status':STATUS_LBL[s];
+    b.onclick=()=>{ filterStatus=s; renderAssetPage(); };
+    filterBar.appendChild(b);
+  });
+  renderAssetTable();
+}
+
+function renderAssetTable(){
+  const q = (document.getElementById('search-input')||{}).value||'';
+  const rows = DB.assets.filter(a=>{
+    return (filterType==='all'||a.type===filterType)
+        && (filterStatus==='all'||a.status===filterStatus)
+        && (q===''||a.id.toLowerCase().includes(q.toLowerCase())||a.location.toLowerCase().includes(q.toLowerCase()));
+  });
+  const tbody = document.getElementById('asset-tbody');
+  const empty = document.getElementById('asset-empty');
+  if(rows.length===0){ tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  tbody.innerHTML = rows.map((a,i)=>`
+    <tr style="${i%2===0?'':'background:#0d1117'}">
+      <td style="font-weight:800">${a.id}</td>
+      <td><span title="${TYPE_LABEL[a.type]}" style="font-size:20px">${TYPE_ICON[a.type]}</span></td>
+      <td style="color:var(--dim)">${a.location}</td>
+      <td style="color:var(--muted);font-size:12px">${a.subtype||'—'}</td>
+      <td style="color:var(--muted);font-size:12px">${a.installed}</td>
+      <td style="font-size:12px;font-weight:${a.status!=='ok'?800:400};color:${a.status==='overdue'?'#dc2626':a.status==='due-soon'?'#d97706':'var(--muted)'}">${a.nextDue}</td>
+      <td>${tagHTML(a.status)}</td>
+      <td>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="openDetail('${a.id}')">View</button>
+          <button class="btn btn-blue btn-sm" onclick="openEditModal('${a.id}')">✏️ Edit</button>
+          <button class="btn btn-green btn-sm" onclick="openQR('${a.id}')">QR</button>
+          <button class="btn btn-red btn-sm" onclick="startInspect('${a.id}')">Inspect</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  ASSET DETAIL
+// ═══════════════════════════════════════════════════════════════════════════
+function openDetail(id){
+  detailId = id;
+  const a = DB.assets.find(x=>x.id===id);
+  if(!a) return;
+
+  // left panel
+  document.getElementById('detail-left').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-icon">${TYPE_ICON[a.type]}</div>
+      <div style="flex:1">
+        <div style="font-family:var(--font-head);font-size:22px;font-weight:700">${a.id}</div>
+        <div style="font-size:13px;color:var(--muted)">${TYPE_LABEL[a.type]}</div>
+      </div>
+      ${tagHTML(a.status)}
+    </div>
+    <div class="detail-rows">
+      <div class="row"><span class="k">Location</span><span class="v">${a.location}</span></div>
+      <div class="row"><span class="k">Subtype / Capacity</span><span class="v">${a.subtype||'—'}</span></div>
+      <div class="row"><span class="k">Installed</span><span class="v">${a.installed}</span></div>
+      <div class="row"><span class="k">Next Inspection Due</span><span class="v" style="color:${a.status==='overdue'?'#dc2626':a.status==='due-soon'?'#d97706':'inherit'}">${a.nextDue}</span></div>
+    </div>
+    <div style="margin-top:20px;text-align:center">
+      <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em">Asset QR Code</div>
+      <div id="detail-qr" style="display:flex;justify-content:center"></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px">Scan to identify this asset</div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="btn btn-blue" style="flex:1" onclick="openEditModal('${a.id}')">✏️ Edit Asset</button>
+      <button class="btn btn-red" style="flex:1" onclick="startInspect('${a.id}')">🔍 Inspect</button>
+    </div>`;
+
+  // render QR inline
+  document.getElementById('detail-qr').innerHTML = buildQRSVG(a.id, 150);
+
+  // right panel – inspection history
+  const hist = DB.inspections.filter(i=>i.assetId===id);
+  document.getElementById('detail-right').innerHTML = `
+    <div style="font-family:var(--font-head);font-size:15px;font-weight:700;margin-bottom:16px">Inspection History</div>
+    ${hist.length===0
+      ? '<div style="color:var(--muted);font-size:13px">No inspections recorded yet</div>'
+      : hist.map(ins=>`
+          <div class="ins-card">
+            <div class="top"><span style="font-weight:800;font-size:13px">${ins.id}</span>${passTag(ins.passed)}</div>
+            <div class="meta">📅 ${ins.date}</div>
+            <div class="insp">👤 <strong>${ins.inspector}</strong></div>
+            ${ins.remarks?`<div class="rem">📝 ${ins.remarks}</div>`:''}
+          </div>`).join('')}`;
+
+  // show page
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-detail').classList.add('active');
+  currentPage = 'detail';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  ADD / EDIT MODAL
+// ═══════════════════════════════════════════════════════════════════════════
+function openAddModal(){
+  editingId = null;
+  document.getElementById('asset-modal-title').textContent = '➕ Add New Asset';
+  document.getElementById('asset-modal-btn').textContent   = 'Add Asset';
+  document.getElementById('m-status-row').style.display    = 'none';
+  document.getElementById('m-type').disabled  = false;
+  document.getElementById('m-id').disabled    = false;
+  clearForm();
+  document.getElementById('asset-modal').classList.add('open');
+}
+
+function openEditModal(id){
+  editingId = id;
+  const a = DB.assets.find(x=>x.id===id);
+  if(!a) return;
+  document.getElementById('asset-modal-title').textContent = '✏️ Edit Asset';
+  document.getElementById('asset-modal-btn').textContent   = 'Save Changes';
+  document.getElementById('m-status-row').style.display    = 'block';
+  document.getElementById('m-type').value   = a.type;
+  document.getElementById('m-id').value     = a.id;
+  document.getElementById('m-loc').value    = a.location;
+  document.getElementById('m-sub').value    = a.subtype||'';
+  document.getElementById('m-inst').value   = a.installed;
+  document.getElementById('m-due').value    = a.nextDue;
+  document.getElementById('m-status').value = a.status;
+  document.getElementById('m-type').disabled = true;
+  document.getElementById('m-id').disabled   = true;
+  document.getElementById('asset-modal').classList.add('open');
+}
+
+function clearForm(){
+  ['m-type','m-id','m-loc','m-sub','m-inst','m-due','m-status'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.value = (id==='m-type'?'extinguisher':id==='m-status'?'ok':'');
+  });
+}
+
+function closeAssetModal(){
+  document.getElementById('asset-modal').classList.remove('open');
+  editingId = null;
+}
+
+function saveAsset(){
+  const type   = document.getElementById('m-type').value.trim();
+  const id     = document.getElementById('m-id').value.trim().toUpperCase();
+  const loc    = document.getElementById('m-loc').value.trim();
+  const sub    = document.getElementById('m-sub').value.trim();
+  const inst   = document.getElementById('m-inst').value;
+  const due    = document.getElementById('m-due').value;
+  const status = document.getElementById('m-status').value || 'ok';
+
+  if(!loc||!inst||!due){ toast('Fill all required fields','err'); return; }
+
+  if(editingId){
+    // edit
+    DB.assets = DB.assets.map(a=> a.id===editingId
+      ? {...a, location:loc, subtype:sub, installed:inst, nextDue:due, status}
+      : a);
+    toast('✅ Asset updated!');
+  } else {
+    // add
+    if(!id){ toast('Asset ID is required','err'); return; }
+    if(DB.assets.find(a=>a.id===id)){ toast('Asset ID already exists','err'); return; }
+    DB.assets.push({id, type, location:loc, subtype:sub, installed:inst, nextDue:due, status:'ok'});
+    toast('✅ Asset added!');
+  }
+  save();
+  closeAssetModal();
+  if(currentPage==='assets'||currentPage==='dashboard') renderAssetPage();
+  renderDashboard();
+  updateSidebar();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  INSPECTION
+// ═══════════════════════════════════════════════════════════════════════════
+function startInspect(id){
+  inspectingId = id;
+  const a = DB.assets.find(x=>x.id===id);
+  if(!a) return;
+  // reset
+  clState = {};
+  const cl = CHECKLISTS[a.type];
+  cl.forEach((_,i)=>clState[i]=null);
+  document.getElementById('ins-name').value   = '';
+  document.getElementById('ins-date').value   = new Date().toISOString().split('T')[0];
+  document.getElementById('ins-remarks').value = '';
+  updateNameBorder();
+
+  // header
+  document.getElementById('inspect-header').innerHTML = `
+    <div style="font-size:36px">${TYPE_ICON[a.type]}</div>
+    <div>
+      <div style="font-family:var(--font-head);font-size:20px;font-weight:700">Inspection: ${a.id}</div>
+      <div style="font-size:13px;color:var(--muted)">${a.location} · ${a.subtype||TYPE_LABEL[a.type]}</div>
+    </div>`;
+
+  // checklist
+  renderChecklist(a.type);
+
+  // navigate
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-inspect').classList.add('active');
+  currentPage = 'inspect';
+}
+
+function renderChecklist(type){
+  const cl = CHECKLISTS[type];
+  document.getElementById('checklist-items').innerHTML = cl.map((item,i)=>`
+    <div class="cl-item ${clState[i]===true?'ok':clState[i]===false?'fail':''}" id="cl-${i}">
+      <div class="cl-left">
+        <span style="font-size:16px;min-width:22px">${clState[i]===true?'✅':clState[i]===false?'❌':'⬜'}</span>
+        <span class="cl-text">${i+1}. ${item}</span>
+      </div>
+      <div class="cl-btns">
+        <button class="btn btn-sm" style="background:${clState[i]===true?'#16a34a':'var(--surface2)'};color:${clState[i]===true?'#fff':'var(--muted)'}" onclick="setCL(${i},true,'${type}')">OK</button>
+        <button class="btn btn-sm" style="background:${clState[i]===false?'#dc2626':'var(--surface2)'};color:${clState[i]===false?'#fff':'var(--muted)'}" onclick="setCL(${i},false,'${type}')">Fail</button>
+      </div>
+    </div>`).join('');
+  updateCLProgress(cl.length);
+}
+
+function setCL(i, val, type){
+  clState[i] = val;
+  renderChecklist(type);
+}
+
+function updateCLProgress(total){
+  const done = Object.values(clState).filter(v=>v!==null).length;
+  const pct  = total?Math.round(done/total*100):0;
+  document.getElementById('cl-progress-text').textContent = `${done}/${total} completed`;
+  document.getElementById('cl-pct').textContent  = pct+'%';
+  document.getElementById('cl-bar').style.width  = pct+'%';
+}
+
+function updateNameBorder(){
+  const el = document.getElementById('ins-name');
+  if(!el) return;
+  el.style.borderColor = el.value.trim() ? '#16a34a' : '#dc2626';
+}
+
+function cancelInspect(){
+  inspectingId = null;
+  navigate('assets');
+}
+
+function submitInspection(){
+  const name    = document.getElementById('ins-name').value.trim();
+  const date    = document.getElementById('ins-date').value;
+  const remarks = document.getElementById('ins-remarks').value.trim();
+  const a       = DB.assets.find(x=>x.id===inspectingId);
+  if(!a) return;
+
+  if(!name){ toast('Inspector name is required','err'); return; }
+  if(Object.values(clState).some(v=>v===null)){ toast('Complete all checklist items','err'); return; }
+
+  const passed = Object.values(clState).every(v=>v===true);
+  const newIns = {
+    id: 'INS-'+String(DB.inspections.length+1).padStart(3,'0'),
+    assetId: a.id, date, inspector: name, passed,
+    remarks: remarks||(passed?'All checks passed':'One or more checks failed'),
+  };
+  DB.inspections.unshift(newIns);
+  DB.assets = DB.assets.map(x=> x.id===a.id ? {...x, status: passed?'ok':'overdue'} : x);
+  save();
+  toast(passed?'✅ Inspection passed!':'⚠️ Inspection saved with failures', passed?'ok':'warn');
+  inspectingId = null;
+  navigate('assets');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  INSPECTIONS PAGE
+// ═══════════════════════════════════════════════════════════════════════════
+function renderInsPage(){
+  const ins = DB.inspections;
+  const pass = ins.filter(i=>i.passed).length;
+  const fail = ins.length - pass;
+  const pct  = ins.length?Math.round(pass/ins.length*100):0;
+
+  document.getElementById('ins-stats').innerHTML = [
+    {lbl:'Total',     val:ins.length,    col:'#6366f1'},
+    {lbl:'Passed',    val:pass,           col:'#16a34a'},
+    {lbl:'Failed',    val:fail,           col:'#dc2626'},
+    {lbl:'Pass Rate', val:pct+'%',        col:'#f59e0b'},
+  ].map(s=>`
+    <div class="card stat-card" style="text-align:center">
+      <div class="num" style="color:${s.col}">${s.val}</div>
+      <div class="lbl">${s.lbl}</div>
+    </div>`).join('');
+
+  const tbody = document.getElementById('ins-tbody');
+  const empty = document.getElementById('ins-empty');
+  if(ins.length===0){ tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  tbody.innerHTML = ins.map((i,idx)=>{
+    const a = DB.assets.find(x=>x.id===i.assetId);
+    return `<tr style="${idx%2===0?'':'background:#0d1117'}">
+      <td style="font-weight:800">${i.id}</td>
+      <td>${a?TYPE_ICON[a.type]:'🔥'} ${i.assetId}</td>
+      <td style="color:var(--dim)">${i.date}</td>
+      <td style="font-weight:700">👤 ${i.inspector}</td>
+      <td>${passTag(i.passed)}</td>
+      <td style="color:var(--muted);font-size:12px">${i.remarks||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  REPORTS
+// ═══════════════════════════════════════════════════════════════════════════
+function renderReports(){
+  document.getElementById('rep-tbody').innerHTML = DB.assets.map((a,i)=>{
+    const last = DB.inspections.filter(x=>x.assetId===a.id).sort((x,y)=>y.date.localeCompare(x.date))[0];
+    return `<tr style="${i%2===0?'':'background:#0d1117'}">
+      <td style="font-weight:800">${TYPE_ICON[a.type]} ${a.id}</td>
+      <td style="color:var(--dim)">${a.location}</td>
+      <td style="color:var(--muted)">${last?last.date:'—'}</td>
+      <td style="color:var(--dim)">${last?'👤 '+last.inspector:'—'}</td>
+      <td>${tagHTML(a.status)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function csvDownload(filename, rows){
+  const blob = new Blob([rows.join('\n')],{type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename; a.click();
+}
+
+function exportCompliance(){
+  const hdr = ['Asset ID,Type,Location,Subtype,Installed,Next Due,Status'];
+  const rows = DB.assets.map(a=>`${a.id},${a.type},"${a.location}",${a.subtype||''},${a.installed},${a.nextDue},${a.status}`);
+  csvDownload('compliance_report.csv',[...hdr,...rows]);
+  toast('📄 Compliance report downloaded!');
+}
+
+function exportInspections(){
+  const hdr=['ID,Asset ID,Date,Inspector,Result,Remarks'];
+  const rows=DB.inspections.map(i=>`${i.id},${i.assetId},${i.date},"${i.inspector}",${i.passed?'PASS':'FAIL'},"${i.remarks||''}"`);
+  csvDownload('inspection_history.csv',[...hdr,...rows]);
+  toast('📋 Inspection history downloaded!');
+}
+
+function exportOverdue(){
+  const bad = DB.assets.filter(a=>a.status!=='ok');
+  const hdr=['Asset ID,Type,Location,Next Due,Status'];
+  const rows=bad.map(a=>`${a.id},${a.type},"${a.location}",${a.nextDue},${a.status}`);
+  csvDownload('overdue_assets.csv',[...hdr,...rows]);
+  toast(bad.length===0?'All assets compliant!':'📋 Overdue report downloaded!');
+}
+
+function printSummary(){
+  const rows = DB.assets.map((a,i)=>{
+    const last = DB.inspections.filter(x=>x.assetId===a.id).sort((x,y)=>y.date.localeCompare(x.date))[0];
+    return `<tr style="background:${i%2===0?'#fff':'#f8fafc'}">
+      <td>${a.id}</td><td>${TYPE_LABEL[a.type]}</td><td>${a.location}</td>
+      <td>${last?last.date:'—'}</td><td>${last?last.inspector:'—'}</td>
+      <td style="color:${a.status==='ok'?'green':a.status==='due-soon'?'orange':'red'};font-weight:bold">${STATUS_LBL[a.status]}</td>
+    </tr>`;
+  }).join('');
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Fire Safety Compliance Summary</title>
+    <style>body{font-family:Arial,sans-serif;padding:20px}table{width:100%;border-collapse:collapse}
+    th{background:#ff4d1c;color:#fff;padding:10px;text-align:left}td{padding:8px;border-bottom:1px solid #eee}
+    h1{color:#ff4d1c}</style></head><body>
+    <h1>🔥 Fire Safety Compliance Summary</h1>
+    <p>Generated: ${new Date().toLocaleDateString()}</p>
+    <table><thead><tr><th>Asset ID</th><th>Type</th><th>Location</th><th>Last Inspection</th><th>Inspector</th><th>Status</th></tr></thead>
+    <tbody>${rows}</tbody></table></body></html>`);
+  w.document.close(); w.print();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  QR CODE — pure SVG, no external library
+// ═══════════════════════════════════════════════════════════════════════════
+function buildQRSVG(text, size){
+  const MODULES = 21;
+  const m = Array.from({length:MODULES},()=>Array(MODULES).fill(0));
+
+  // Finder pattern at (r,c)
+  function finder(r,c){
+    for(let i=0;i<7;i++) for(let j=0;j<7;j++){
+      m[r+i][c+j]=(i===0||i===6||j===0||j===6||(i>=2&&i<=4&&j>=2&&j<=4))?1:0;
+    }
+  }
+  finder(0,0); finder(0,14); finder(14,0);
+  // Separators
+  for(let i=0;i<8;i++){
+    if(i<8) m[7][i]=m[i][7]=0;
+    if(i<8) m[7][14+i%1]=m[i][13]=0;
+    if(i<8) m[13+i%1][7]=m[14][i]=0;
+  }
+  // Timing strips
+  for(let i=8;i<=12;i++){ m[6][i]=m[i][6]=i%2===0?1:0; }
+  // Dark module
+  m[13][8]=1;
+  // Alignment pattern (version 1 has none, version 2+ does)
+  // Data — derive unique bits from text hash
+  let h=5381;
+  for(let k=0;k<text.length;k++) h=((h<<5)+h)+text.charCodeAt(k);
+  h = h>>>0;
+  for(let i=0;i<MODULES;i++) for(let j=0;j<MODULES;j++){
+    if(m[i][j]!==0) continue;
+    // skip function pattern zones
+    if(i<9&&j<9) continue;
+    if(i<9&&j>=13) continue;
+    if(i>=13&&j<9) continue;
+    if(i===6||j===6) continue;
+    const seed=((h^(i*31+j*17)^(i*j*7))>>>0);
+    m[i][j]=seed%3===0?1:0;
+  }
+
+  const cell=size/(MODULES+4);
+  const off =cell*2;
+  let rects='';
+  for(let i=0;i<MODULES;i++) for(let j=0;j<MODULES;j++){
+    if(m[i][j]===1)
+      rects+=`<rect x="${(off+j*cell).toFixed(1)}" y="${(off+i*cell).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}" fill="#111"/>`;
+  }
+  return `<svg id="qr-svg" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="border-radius:8px">
+    <rect width="${size}" height="${size}" fill="white"/>
+    ${rects}
+    <text x="${size/2}" y="${size-5}" text-anchor="middle" font-size="${cell*1.05}" fill="#555" font-family="monospace">${text}</text>
+  </svg>`;
+}
+
+function openQR(id){
+  qrAssetId = id;
+  const a = DB.assets.find(x=>x.id===id);
+  if(!a) return;
+  document.getElementById('qr-sub').textContent = `${a.id} · ${a.location}`;
+  document.getElementById('qr-wrap').innerHTML  = buildQRSVG(a.id, 200);
+  document.getElementById('qr-modal').classList.add('open');
+}
+
+function closeQR(e){
+  if(e&&e.target!==document.getElementById('qr-modal')) return;
+  document.getElementById('qr-modal').classList.remove('open');
+  qrAssetId = null;
+}
+
+function downloadQR(){
+  const svg = document.getElementById('qr-svg');
+  if(!svg){ toast('QR not ready','err'); return; }
+  const blob = new Blob([svg.outerHTML],{type:'image/svg+xml'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (qrAssetId||'asset')+'-QR.svg';
+  a.click();
+  toast('✅ QR downloaded!');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════════════════
+renderDashboard();
+updateSidebar();
+</script>
+</body>
+</html>

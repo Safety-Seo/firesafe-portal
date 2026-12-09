@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Notion Glass Dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
-  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Time</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --glass-bg: rgba(255, 255, 255, 0.06);
@@ -26,432 +25,172 @@
 
     html, body {
       width: 100%;
-      min-height: 100%;
-      background-color: #090d16;
+      height: 100%;
+      background: #090d16;
       color: var(--text-primary);
       font-family: 'Outfit', sans-serif;
-      overflow-x: hidden;
-    }
-
-    .page-wrapper {
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      position: relative;
-    }
-
-    /* --- ANIMATED AMBIENT MESH BACKGROUND --- */
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
       overflow: hidden;
     }
 
+    .wrap {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      position: relative;
+    }
+
     .orb {
-      position: absolute;
+      position: fixed;
       border-radius: 50%;
-      filter: blur(90px);
-      opacity: 0.55;
-      animation: float 16s infinite ease-in-out alternate;
+      filter: blur(75px);
+      opacity: 0.45;
+      pointer-events: none;
     }
 
     .orb-1 {
-      width: 400px;
-      height: 400px;
+      width: 240px;
+      height: 240px;
       background: #4f46e5;
-      top: -10%;
-      left: -5%;
+      top: -60px;
+      left: -60px;
     }
 
     .orb-2 {
-      width: 360px;
-      height: 360px;
+      width: 220px;
+      height: 220px;
       background: #0ea5e9;
-      bottom: -10%;
-      right: -5%;
-      animation-delay: -5s;
+      bottom: -60px;
+      right: -60px;
     }
 
-    .orb-3 {
-      width: 280px;
-      height: 280px;
-      background: #ec4899;
-      top: 40%;
-      left: 45%;
-      opacity: 0.35;
-      animation-delay: -10s;
-    }
-
-    @keyframes float {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(35px, -35px) scale(1.08); }
-    }
-
-    /* --- DASHBOARD LAYOUT --- */
-    .dashboard {
+    .card {
       position: relative;
       z-index: 1;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 22px;
-      max-width: 1120px;
       width: 100%;
-    }
-
-    /* --- GLASSMORPHISM CARD --- */
-    .card {
+      max-width: 280px;
       background: var(--glass-bg);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--glass-border);
       border-top: 1px solid var(--glass-highlight);
-      border-radius: 24px;
-      padding: 26px 22px;
-      box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.5);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
+      text-align: center;
     }
 
-    .card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 25px 55px -12px rgba(0, 0, 0, 0.65);
-    }
-
-    .card-header {
+    .top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
+      margin-bottom: 8px;
     }
 
-    .card-title {
-      font-size: 0.8rem;
+    .label {
+      font-size: 0.68rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 2.2px;
+      letter-spacing: 1.8px;
       color: var(--text-secondary);
     }
 
-    .status-dot {
-      width: 8px;
-      height: 8px;
+    .dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: #38bdf8;
-      box-shadow: 0 0 10px #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
     }
 
-    /* --- 1. CLOCK WIDGET --- */
-    .clock-body {
-      text-align: center;
-      margin: auto 0;
-      padding: 12px 0;
-    }
-
-    .time-wrapper {
+    .time-row {
       display: flex;
       align-items: baseline;
       justify-content: center;
-      gap: 8px;
+      gap: 5px;
+      line-height: 1.1;
     }
 
     #time {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 3rem;
+      font-size: clamp(1.65rem, 7vw, 2.15rem);
       font-weight: 600;
-      letter-spacing: -1.5px;
+      letter-spacing: -1px;
       background: var(--accent-gradient);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     #ampm {
-      font-size: 1rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: #818cf8;
     }
 
     #date {
-      margin-top: 12px;
-      font-size: 1rem;
+      margin-top: 6px;
+      font-size: 0.8rem;
       font-weight: 300;
       color: var(--text-secondary);
     }
 
-    .clock-footer {
-      margin-top: 18px;
-      padding-top: 14px;
+    #greeting {
+      margin-top: 8px;
+      padding-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
-      text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.76rem;
       color: var(--text-secondary);
-    }
-
-    /* --- 2. CALCULATOR WIDGET --- */
-    .calc-display {
-      width: 100%;
-      height: 60px;
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      color: var(--text-primary);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.8rem;
-      text-align: right;
-      padding: 10px 16px;
-      margin-bottom: 14px;
-      outline: none;
-    }
-
-    .calc-buttons {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 9px;
-    }
-
-    .calc-buttons button {
-      height: 48px;
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.1rem;
-      font-weight: 600;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-primary);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .calc-buttons button:hover {
-      background: rgba(255, 255, 255, 0.14);
-      transform: translateY(-2px);
-    }
-
-    .calc-buttons button:active {
-      transform: scale(0.95);
-    }
-
-    .calc-buttons .operator {
-      background: rgba(129, 140, 248, 0.15);
-      color: #a5b4fc;
-    }
-
-    .calc-buttons .operator:hover {
-      background: rgba(129, 140, 248, 0.28);
-    }
-
-    .calc-buttons .equal {
-      background: var(--accent-gradient);
-      color: #ffffff;
-      border: none;
-      grid-column: span 2;
-      box-shadow: 0 8px 20px -6px rgba(129, 140, 248, 0.6);
-    }
-
-    .calc-buttons .equal:hover {
-      opacity: 0.92;
     }
   </style>
 </head>
 <body>
+  <div class="wrap">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
 
-  <div class="page-wrapper">
-    <div class="ambient-bg">
-      <div class="orb orb-1"></div>
-      <div class="orb orb-2"></div>
-      <div class="orb orb-3"></div>
-    </div>
-
-    <div class="dashboard">
-      <!-- 1. CLOCK CARD -->
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">Local Time</span>
-          <span class="status-dot"></span>
-        </div>
-        <div class="clock-body">
-          <div class="time-wrapper">
-            <span id="time">00:00:00</span>
-            <span id="ampm">AM</span>
-          </div>
-          <div id="date">Loading date...</div>
-        </div>
-        <div class="clock-footer" id="greeting">Have a productive day ✨</div>
+    <div class="card">
+      <div class="top">
+        <span class="label">Local Time</span>
+        <span class="dot"></span>
       </div>
-
-      <!-- 2. CALCULATOR CARD -->
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">Calculator</span>
-          <span class="status-dot" style="background: #34d399; box-shadow: 0 0 10px #34d399;"></span>
-        </div>
-        <div>
-          <input type="text" id="calc-display" class="calc-display" readonly placeholder="0">
-          <div class="calc-buttons">
-            <button type="button" class="operator" onclick="clearCalc()">AC</button>
-            <button type="button" class="operator" onclick="deleteLast()">⌫</button>
-            <button type="button" class="operator" onclick="appendCalc('%')">%</button>
-            <button type="button" class="operator" onclick="appendCalc('÷')">÷</button>
-
-            <button type="button" onclick="appendCalc('7')">7</button>
-            <button type="button" onclick="appendCalc('8')">8</button>
-            <button type="button" onclick="appendCalc('9')">9</button>
-            <button type="button" class="operator" onclick="appendCalc('×')">×</button>
-
-            <button type="button" onclick="appendCalc('4')">4</button>
-            <button type="button" onclick="appendCalc('5')">5</button>
-            <button type="button" onclick="appendCalc('6')">6</button>
-            <button type="button" class="operator" onclick="appendCalc('−')">−</button>
-
-            <button type="button" onclick="appendCalc('1')">1</button>
-            <button type="button" onclick="appendCalc('2')">2</button>
-            <button type="button" onclick="appendCalc('3')">3</button>
-            <button type="button" class="operator" onclick="appendCalc('+')">+</button>
-
-            <button type="button" onclick="appendCalc('0')">0</button>
-            <button type="button" onclick="appendCalc('.')">.</button>
-            <button type="button" class="equal" onclick="calculateResult()">=</button>
-          </div>
-        </div>
+      <div class="time-row">
+        <span id="time">00:00:00</span>
+        <span id="ampm">AM</span>
       </div>
+      <div id="date">Loading...</div>
+      <div id="greeting">Hello ✨</div>
     </div>
   </div>
 
   <script>
-    /* ================= CLOCK & GREETING LOGIC ================= */
     function updateClock() {
       const now = new Date();
-      let rawHours = now.getHours();
+      const rawHours = now.getHours();
       const minutes = String(now.getMinutes()).padStart(2, '0');
       const seconds = String(now.getSeconds()).padStart(2, '0');
       const ampm = rawHours >= 12 ? 'PM' : 'AM';
+      const hours = String(rawHours % 12 || 12).padStart(2, '0');
 
-      const greetingEl = document.getElementById('greeting');
-      if (rawHours < 12) greetingEl.textContent = "Good Morning ☀️";
-      else if (rawHours < 18) greetingEl.textContent = "Good Afternoon 🌤️";
-      else greetingEl.textContent = "Good Evening 🌙";
-
-      let hours = rawHours % 12 || 12;
-      const formattedHours = String(hours).padStart(2, '0');
-
-      document.getElementById('time').textContent = `${formattedHours}:${minutes}:${seconds}`;
+      document.getElementById('time').textContent = `${hours}:${minutes}:${seconds}`;
       document.getElementById('ampm').textContent = ampm;
 
-      const options = { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' };
-      document.getElementById('date').textContent = now.toLocaleDateString(undefined, options);
+      document.getElementById('date').textContent = now.toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      });
+
+      const greet = document.getElementById('greeting');
+      if (rawHours < 12) greet.textContent = "Good Morning ☀️";
+      else if (rawHours < 18) greet.textContent = "Good Afternoon 🌤️";
+      else greet.textContent = "Good Evening 🌙";
     }
+
     updateClock();
     setInterval(updateClock, 1000);
-
-    /* ================= CALCULATOR LOGIC ================= */
-    const display = document.getElementById('calc-display');
-    const operators = ['+', '−', '×', '÷', '%'];
-    let justCalculated = false;
-
-    function appendCalc(value) {
-      if (display.value === 'Error') {
-        display.value = '';
-      }
-
-      if (justCalculated && !operators.includes(value)) {
-        display.value = '';
-      }
-      justCalculated = false;
-
-      const lastChar = display.value.slice(-1);
-
-      if (display.value === '' && ['×', '÷', '%', '+'].includes(value)) {
-        return;
-      }
-
-      if (operators.includes(lastChar) && operators.includes(value) && lastChar !== '%') {
-        display.value = display.value.slice(0, -1) + value;
-        return;
-      }
-
-      if (value === '.') {
-        const parts = display.value.split(/[+\−×÷%]/);
-        const currentNumber = parts[parts.length - 1];
-        if (currentNumber.includes('.')) return;
-        if (currentNumber === '') display.value += '0';
-      }
-
-      display.value += value;
-    }
-
-    function clearCalc() {
-      display.value = '';
-      justCalculated = false;
-    }
-
-    function deleteLast() {
-      if (display.value === 'Error') {
-        display.value = '';
-        return;
-      }
-      display.value = display.value.slice(0, -1);
-    }
-
-    function calculateResult() {
-      try {
-        let expr = display.value.trim();
-        if (!expr) return;
-
-        while (expr.length > 0 && ['+', '−', '×', '÷', '.'].includes(expr.slice(-1))) {
-          expr = expr.slice(0, -1);
-        }
-        if (!expr) return;
-
-        let jsExpr = expr
-          .replace(/×/g, '*')
-          .replace(/÷/g, '/')
-          .replace(/−/g, '-')
-          .replace(/(\d+(\.\d+)?)%/g, '($1/100)');
-
-        if (!/^[0-9+\-*/().\s]+$/.test(jsExpr)) {
-          throw new Error("Invalid characters");
-        }
-
-        const result = Function('"use strict"; return (' + jsExpr + ')')();
-
-        if (!isFinite(result) || isNaN(result)) {
-          throw new Error("Math error");
-        }
-
-        const formatted = Math.round(result * 100000000) / 100000000;
-        display.value = String(formatted);
-        justCalculated = true;
-      } catch (err) {
-        display.value = 'Error';
-        justCalculated = false;
-      }
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key >= '0' && e.key <= '9') appendCalc(e.key);
-      else if (e.key === '.') appendCalc('.');
-      else if (e.key === '+') appendCalc('+');
-      else if (e.key === '-') appendCalc('−');
-      else if (e.key === '*') appendCalc('×');
-      else if (e.key === '/') {
-        e.preventDefault();
-        appendCalc('÷');
-      }
-      else if (e.key === '%') appendCalc('%');
-      else if (e.key === 'Enter' || e.key === '=') {
-        e.preventDefault();
-        calculateResult();
-      }
-      else if (e.key === 'Backspace') deleteLast();
-      else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') clearCalc();
-    });
   </script>
-
 </body>
 </html>
-```[cite: 1]
